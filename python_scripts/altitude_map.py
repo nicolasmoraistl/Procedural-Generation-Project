@@ -2,6 +2,7 @@ from random import randint, uniform
 from palette_code import Colorset
 from image_generator import Image
 from palette_code import RGB
+
 class Terrain(object):
 
     def __init__(self, size:int, roughness:float):
@@ -16,6 +17,13 @@ class Terrain(object):
         self.assigned_matrix = True
 
     def diamond_square(self, amplitude) :
+
+        """
+        Main algorithm that will created the altitude's map randomly. 
+
+        Args:
+        amplitude: roughness index that sets the boundaries for random talks
+        """
 
         self.matrix[0][0] = randint(0, 50)
         self.matrix[0][self.N-1] = randint(0, 50)
@@ -71,19 +79,28 @@ class Terrain(object):
                         alt_image.define_pixel_color(row, col, RGB(r_dark, b_dark, g_dark))
 
 
-    def generate_map(self, path_palette:str) -> Image:
+    def generate_map(self, darkness:float) -> Image:
 
-        palette = Colorset(path_palette)
 
         alt_map = Image(self.N, self.N)
 
+        minimun = min([min(row) for row in self.matrix])
+        maximun = max([max(row) for row in self.matrix])
+        palette = Colorset('python_scripts/colors.hex')
+
+
+
         for height in range(self.N):
             for lenght in range(self.N):
-                self.matrix[height][lenght]
+                value = self.matrix[height][lenght]
+                index = int((value - minimun)/ (maximun - minimun) * (palette.check_amount_of_colors()-1))
+                index = max(0, min(index, palette.check_amount_of_colors() - 1))
+                alt_map.define_pixel_color(height, lenght, palette.colorset[index])
 
+        self.sunlight(alt_map, darkness)
 
-
-
+        return alt_map
+        
     def check_altitude(self, row, col):
         return self.matrix[row][col]
 

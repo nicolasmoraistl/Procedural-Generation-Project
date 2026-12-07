@@ -24,7 +24,15 @@ class Image(object):
         
         self.pixel_matrix[row][column] = color
 
-    def open_ppm_file(self, ppm_file):
+    def open_ppm_file(self, ppm_file:str) -> None:
+
+        """
+        This function was designed to open a given ppm file.
+        Args: 
+            *ppm_file: a string containing the path that will be unfolded.
+        
+        Returns: None
+        """
 
 
 
@@ -49,6 +57,8 @@ class Image(object):
 
         if h == self.height and l == self.lenght:
             self.pixel_matrix = pixel_arq
+            
+        # Interpolation mechanism to resize image in case of format's inconsistency.
         else:
             ratio_height = h / self.height
             ratio_lenght = l / self.lenght
@@ -59,13 +69,7 @@ class Image(object):
                     x = int(j * ratio_lenght)
                     color = pixel_arq[y][x]
                     self.define_pixel_color(i, j, color)
-
-
-
-
             
-            
-
     def save_ppm_image(self, path:str):
 
         """
